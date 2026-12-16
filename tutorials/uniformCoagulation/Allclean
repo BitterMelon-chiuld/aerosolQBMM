@@ -1,0 +1,13 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1    # Run from this directory
+
+. ${WM_PROJECT_DIR:?}/bin/tools/CleanFunctions
+
+# Removes every time directory except 0 (which holds the initial condition and
+# is an input to this case, not an output).
+cleanCase
+
+rm -rf runs
+rm -f *.pdf
+
+# ----------------------------------------------------------------- end-of-file

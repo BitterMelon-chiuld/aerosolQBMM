@@ -1,0 +1,106 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// One-dimensional diffusion verification in a thin rectangular slab.
+// x is the diffusion direction.  The left and right patches are walls with
+// fixed moment values so that the wall branch of the Stokes-Einstein flux is
+// exercised.  Top and bottom are impermeable zero-gradient walls.
+
+convertToMeters 1;
+
+vertices
+(
+    (0.0    0.0    0.0)
+    (2.0e-4 0.0    0.0)
+    (2.0e-4 1.0e-4 0.0)
+    (0.0    1.0e-4 0.0)
+    (0.0    0.0    1.0e-4)
+    (2.0e-4 0.0    1.0e-4)
+    (2.0e-4 1.0e-4 1.0e-4)
+    (0.0    1.0e-4 1.0e-4)
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (32 4 1) simpleGrading (1 1 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    left
+    {
+        type wall;
+        faces
+        (
+            (0 4 7 3)
+        );
+    }
+
+    right
+    {
+        type wall;
+        faces
+        (
+            (1 2 6 5)
+        );
+    }
+
+    bottom
+    {
+        type wall;
+        faces
+        (
+            (0 1 5 4)
+        );
+    }
+
+    top
+    {
+        type wall;
+        faces
+        (
+            (3 7 6 2)
+        );
+    }
+
+    front
+    {
+        type empty;
+        faces
+        (
+            (0 3 2 1)
+        );
+    }
+
+    back
+    {
+        type empty;
+        faces
+        (
+            (4 5 6 7)
+        );
+    }
+);
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //

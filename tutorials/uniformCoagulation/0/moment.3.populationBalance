@@ -1,0 +1,34 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      moment.3.populationBalance;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// m_3 = N0 (d_g/sizeRef)^3 exp(4.5 ln^2(sigma_g)) with sizeRef = 1 nm.
+// m_3 * sizeRef^3 * (pi/6) * rho_p = 1e-6, the AeroSolved volume fraction Z.
+// This is the conserved quantity of the case: coagulation conserves particle
+// volume exactly, so m_3 must stay constant to round-off (see plot.py).
+
+dimensions      [0 0 0 0 0 0 0];
+
+internalField   uniform 1.909859317103e+18;
+
+boundaryField
+{
+    boundary
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

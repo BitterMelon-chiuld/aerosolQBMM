@@ -1,0 +1,82 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      foam.dat;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Thermophysical data for the LFDC/Nguyen case.
+//
+// molWeight: from aerosolved-master/cases/LFDC/Nguyen/constant/
+//            thermophysicalProperties.continuous (air 28.9596, DBP 278.35).
+// Cp:        air ~1005 J/kg/K (AeroSolved uses a JANAF fit, ~1007 at 300 K);
+//            DBP 4195 J/kg/K (AeroSolved dispersed phase, 'Cp 4195').
+// mu:        AeroSolved uses Sutherland for the continuous phase, giving
+//            2.23e-5 Pa.s at 375.15 K and 1.85e-5 at 294.55 K. The
+//            'const' transport model here cannot vary with temperature, so a
+//            single mean value 2.05e-5 is used (+/-10%). Both species carry
+//            the same value so that the mixture averaging rule has no effect,
+//            matching AeroSolved's phaseMixing 'viscosity continuousPhase'.
+// Pr:        0.71 for air. DBP shares it (the AeroSolved dispersed phase is
+//            mixed from the continuous phase for conductivity/heatCapacity).
+//
+// NOTE: DBP condensation does not release latent heat in either code
+// (AeroSolved sets 'heatOfVaporization { active false; }', and the qbmm EEqn
+// has no aerosol latent-heat source).
+
+air
+{
+    specie
+    {
+        molWeight       28.9596;
+    }
+    thermodynamics
+    {
+        Cp          1005;
+        Hf          0;
+    }
+    transport
+    {
+        // Sutherland (AeroSolved: As 1.67212e-06, Ts 170.672) gives 1.817e-5
+        // Pa.s at the 294.55 K chamber temperature and 2.226e-5 at the 375.15 K
+        // inlet. 'const' transport is forced by reactingMixture in v2412, so the
+        // chamber value is used. The previous 2.05e-5 was 12.8% high here.
+        mu          1.817e-05;
+        Pr          0.71;
+    }
+}
+
+
+DBP
+{
+    specie
+    {
+        molWeight       278.35;
+    }
+    thermodynamics
+    {
+        Cp          4195;
+        Hf          0;
+    }
+    transport
+    {
+        // Sutherland (AeroSolved: As 1.67212e-06, Ts 170.672) gives 1.817e-5
+        // Pa.s at the 294.55 K chamber temperature and 2.226e-5 at the 375.15 K
+        // inlet. 'const' transport is forced by reactingMixture in v2412, so the
+        // chamber value is used. The previous 2.05e-5 was 12.8% high here.
+        mu          1.817e-05;
+        Pr          0.71;
+    }
+}
+
+
+// ************************************************************************* //

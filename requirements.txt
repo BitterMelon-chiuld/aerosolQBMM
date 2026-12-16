@@ -1,0 +1,5 @@
+# Python dependencies for tutorial sweeps and figure scripts.
+numpy>=1.26,<2
+matplotlib>=3.6
+scipy>=1.11
+Pillow>=10

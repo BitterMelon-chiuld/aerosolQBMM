@@ -1,0 +1,71 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           |                                                 |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      momentGenerationDict;
+}
+
+// Inlet aerosol taken from bentPipe's two-moment log-normal inlet:
+//   alpha=1e-6, rhol=1000 kg/m3, CMD=1e-6 m, sigma_g=4.0
+//   rho_m = 101325/(287.05*293.15) = 1.20426 kg/m3
+//   M0 = N = 4.0343e5 #/m3
+//   node diameter d = CMD*exp(ln^2(sigma)/2) = 2.6141e-6 m
+
+phases
+(
+    populationBalance
+);
+
+boundaries
+{
+    inlet
+    {
+        type    fixedValue;
+        value   uniform 0;
+    }
+    outlet
+    {
+        type    zeroGradient;
+    }
+    walls
+    {
+        type    zeroGradient;
+    }
+}
+
+populationBalance
+{
+    type                weightsAndAbscissae;
+    weightDimension     [0 -3 0 0 0 0 0];
+    abscissaDimension   [0 1 0 0 0 0 0];
+    sizeRef             1e-6;
+
+    "internal"
+    {
+        node0
+        {
+            weight          uniform 4.0343e5;
+            abscissae0      uniform 9.16595155e-06;
+        }
+    }
+    inlet
+    {
+        node0
+        {
+            weight          uniform 4.0343e5;
+            abscissae0      uniform 9.16595155e-06;
+        }
+    }
+    setRegions
+    {}
+}
+
+// ************************************************************************* //

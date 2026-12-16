@@ -1,0 +1,64 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      moment.4.aerosol;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// QMOM moments. sizeRef stays at its default of 1, so the abscissae are metres
+// and m0 carries units of 1/m3 (SI), NOT /cm3.
+//
+// The initial field is zero. The seed aerosol is created at run time by
+// aerosolPopulationBalance::checkCorrectMoments(), which resets any cell whose
+// moments fall below minM0 = 100 /m3 to m_k = minM0*sizeDefault^k - a strictly
+// monodisperse set at sizeDefault = 1 nm. There is no AeroSolved counterpart of
+// these fields.
+
+dimensions      [0 1 0 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    inlet
+    {
+        type        fixedValue;
+        value       uniform 0;
+    }
+
+    outlet
+    {
+        type        zeroGradient;
+    }
+
+    walls
+    {
+        type        zeroGradient;
+    }
+
+    front
+    {
+        type        wedge;
+    }
+
+    back
+    {
+        type        wedge;
+    }
+
+    axis
+    {
+        type        empty;
+    }
+}
+
+// ************************************************************************* //

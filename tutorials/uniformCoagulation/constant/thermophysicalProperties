@@ -1,0 +1,61 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      thermophysicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Dry air, identical to AeroSolved cases/uniformCoalescence:
+//   W = 28.9596e-3 kg/mol, p = 1e5 Pa, T = 293.15 K  ->  rho = 1.1881423
+//   mu = 1.789e-5 Pa s
+// The continuous phase only enters the aggregation kernel through T and mu;
+// rho_gas itself does not appear (the kernel takes the mean free path lambda
+// as input, see populationBalanceProperties).
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState perfectGas;
+    specie          specie;
+    energy          sensibleEnthalpy;
+}
+
+mixture
+{
+    specie
+    {
+        molWeight       28.9596;
+    }
+
+    thermodynamics
+    {
+        Cp              1006.0;
+        Hf              0;
+    }
+
+    transport
+    {
+        mu              1.789e-5;
+        Pr              0.71;
+    }
+}
+
+// pbeAerosolFoam builds a uniformDimensionedScalarField 'rhop' with
+// dimensionedScalar("rhop", dimDensity, thermo), so the key has to exist in
+// this dictionary even though the aerosol kernel reads the particle density
+// from rho.populationBalance. AeroSolved uses rhol = 1e3 kg/m3 for water.
+rhop            1000.0;
+
+// ************************************************************************* //

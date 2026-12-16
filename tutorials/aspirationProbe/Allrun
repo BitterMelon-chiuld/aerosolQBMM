@@ -1,0 +1,11 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1    # Run from this directory
+
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+
+# sweep.py builds the mesh, runs icoAerosolTransportFoam for every probe size
+# with both drag models and measures the aspiration efficiency.
+python3 sweep.py
+python3 compare.py
+
+# ----------------------------------------------------------------- end-of-file

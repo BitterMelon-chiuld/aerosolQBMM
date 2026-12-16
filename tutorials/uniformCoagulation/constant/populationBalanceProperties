@@ -1,0 +1,103 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      populationaBalanceProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Port of aerosolved-master/cases/uniformCoalescence (Brownian coalescence of
+// a spatially uniform aerosol) to pbeAerosolFoam. See ../../README.md for the
+// mapping, the conventions and the known differences against AeroSolved.
+//
+// pbeAerosolFoam calls populationBalanceModel::New("populationBalance", <this
+// dictionary>, phi), which looks up a top-level 'populationBalanceModel' key
+// and then the matching '<type>Coeffs' sub-dictionary. That is the single
+// population format used by testCases/testCondensation; the 'populations (...)'
+// format of cases/LFDC_qbmm belongs to populationBalanceSystem and is only read
+// by the reacting/spray/electrostatic solvers. The population is therefore
+// named 'populationBalance' and the fields are moment.<k>.populationBalance,
+// rho.populationBalance and d.populationBalance, with quadrature settings in
+// constant/quadratureProperties.populationBalance.
+//
+// Only aggregation is active. Nucleation, growth, particle diffusion and
+// deposition are all off, exactly as in AeroSolved:
+//   condensation { type none; }  nucleation { type none; }
+//   coalescence   { type blended; smalKnudsen gasSlip A=1.591;
+//                   largeKnudsen freeMolecule b=0.70711; }
+//   driftFluxModel { ... all none }
+
+populationBalanceModel aerosol;
+
+aerosolCoeffs
+{
+    steadyFlow          false;
+    speciesCoupled      false;
+
+    // 1 nm floor diameter / seed mode; only reached if the moment set goes
+    // degenerate, which cannot happen in this case (pure coalescence).
+    sizeDefault         1e-9;
+
+    // /m3. The number density here starts at 7.07e14 and ends near 6.8e12 at
+    // 10 tau, so this floor is never active.
+    minM0               100.0;
+
+    // Water droplets: AeroSolved uses rhol = 1e3 kg/m3.
+    rho.populationBalance   1000.0;
+
+    diffusionModel
+    {
+        diffusionModel  none;
+    }
+
+    saturation          off;
+
+    nucleation          off;
+    growth              off;
+
+    aggregation         on;
+    aggregationKernel
+    {
+        // 'harmonicMean'        : Park et al. (1999) kernel, the one the
+        //                         analytical reference solution is derived for.
+        // 'aerosolvedBlended'   : AeroSolved's 'blended' coalescence model.
+        // sweep.py rewrites this line per variant.
+        aggregationKernel   harmonicMean;
+
+        // Mean free path of the gas, AeroSolved's lambda at p = 1e5 Pa and
+        // T = 293.15 K (see cases/uniformCoalescence/Allrun).
+        lambda              6.504830298799559e-8;
+
+        // aerosolvedBlended only; these are AeroSolved's defaults and its
+        // hard-coded gasSlip A / freeMolecule b.
+        A                   1.591;
+        b                   0.70711;
+    }
+
+
+    odeCoeffs
+    {
+        // Realizable RK3 (Nguyen et al. 2016). 'solveOde off' would fall back
+        // to explicit Euler on the global time step, which loses 8% of the
+        // number density in the very first step (dt = tau/100) and is not
+        // usable here.
+        ATol        1.0e-8;
+        RTol        1.0e-4;
+        fac         0.9;
+        facMin      0.5;
+        facMax      2.0;
+        minLocalDt  1.0e-9;
+        solveOde    on;
+    }
+}
+
+// ************************************************************************* //

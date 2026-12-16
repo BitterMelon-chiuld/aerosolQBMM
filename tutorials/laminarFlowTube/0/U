@@ -1,0 +1,66 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Inlet velocity: 1 l/min at 102 C through a 10 mm pipe
+//   Q = 1 L/min = 1.6667e-5 m3/s, A = pi*R^2 = 7.85398e-5 m2
+//   U = 0.212206590789194 m/s
+// Same as aerosolved-master/cases/LFDC/Nguyen/0.org/U.
+//
+// AeroSolved uses zeroGradient at the outlet; inletOutlet is used here instead
+// because that is what this solver family expects, and for an outflow boundary
+// the two are equivalent.
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    inlet
+    {
+        type        fixedValue;
+        value       uniform (0.212206590789194 0 0);
+    }
+
+    outlet
+    {
+        type        inletOutlet;
+        inletValue  $internalField;
+        value       $internalField;
+    }
+
+    walls
+    {
+        type        noSlip;
+    }
+
+    front
+    {
+        type        wedge;
+    }
+
+    back
+    {
+        type        wedge;
+    }
+
+    axis
+    {
+        type        empty;
+    }
+}
+
+// ************************************************************************* //

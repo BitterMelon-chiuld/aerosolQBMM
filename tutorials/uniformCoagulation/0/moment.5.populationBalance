@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      moment.5.populationBalance;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// m_5 = N0 (d_g/sizeRef)^5 exp(12.5 ln^2(sigma_g)) with sizeRef = 1 nm.
+// See moment.0.populationBalance.
+
+dimensions      [0 2 0 0 0 0 0];
+
+internalField   uniform 1.118145805299e+21;
+
+boundaryField
+{
+    boundary
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,99 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    "(rho|rhoFinal)"
+    {
+        solver          diagonal;
+    }
+
+    // Set to match AeroSolved's LFDC/Nguyen case: PCG/DIC, tolerance 1e-8, no
+    // relTol (its 'p'/'pFinal' entries). AeroSolved solves p; this solver
+    // solves p_rgh, so the entries are renamed but otherwise identical.
+    //
+    // History, and a diagnosis that turned out to be wrong. This case
+    // originally ran GAMG/GaussSeidel with tolerance 1e-8 and relTol 0.01, and
+    // p_rgh burned its whole 1000-iteration cap on the later correctors. That
+    // was put down to the normalised residual flooring near 1.5e-7, making
+    // both 'final < tolerance' and 'final < relTol*init' unreachable, and the
+    // fix was tolerance 1e-6 with nCorrectors raised to 5.
+    //
+    // Measured with PCG/DIC at tolerance 1e-8 and relTol 0: the residual does
+    // NOT floor there - it reaches 8e-9 in a median of 805 iterations and never
+    // hits the cap. So it was GAMG that stalled on this equation, not the
+    // equation that was unconvergeable. The tolerance 1e-6 change was a cost
+    // fix, not a correctness fix: switching to these settings changed every
+    // outlet metric by <=1% and made the run 20% slower (971 s vs 809 s).
+    p_rgh
+    {
+        solver          PCG;
+        preconditioner  DIC;
+        tolerance       1e-8;
+        relTol          0;
+    }
+
+    p_rghFinal
+    {
+        $p_rgh;
+    }
+
+    "(U|Yi|h)"
+    {
+        solver          PBiCGStab;
+        preconditioner  DILU;
+        tolerance       1e-8;
+        relTol          0.1;
+    }
+
+    "(U|Yi|h)Final"
+    {
+        $U;
+        relTol          0;
+    }
+
+    "moment.*"
+    {
+        solver          PCG;
+        preconditioner  DIC;
+        tolerance       1.0e-8;
+        relTol          0;
+    }
+}
+
+PIMPLE
+{
+    // Both values are AeroSolved's. This case previously ran
+    // 'momentumPredictor yes' (tutorial default) and 'nCorrectors 5', the
+    // latter as part of the fix for the p_rgh non-convergence described above.
+    momentumPredictor no;
+    nOuterCorrectors  1;
+    nCorrectors       2;
+    nNonOrthogonalCorrectors 0;
+}
+
+relaxationFactors
+{
+    equations
+    {
+        // No under-relaxation, as in the tutorials: with nOuterCorrectors 1
+        // the loop is PISO-like, where relaxing the equations is not
+        // appropriate.
+        "(U|h|Yi|air|DBP).*"      1;
+    }
+}
+
+// ************************************************************************* //

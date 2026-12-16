@@ -1,0 +1,50 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      thermophysicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         reactingMixture;
+    // sutherland would be closest to AeroSolved's Nguyen case, which uses
+    // 'transport { As 1.67212e-06; Ts 170.672; }' for Air and DBP. OpenFOAM
+    // v2412, however, only instantiates reactingMixture with 'const' and
+    // 'polynomial' transport (see the list printed by basicThermo::
+    // getThermoOrDie), so 'reactingMixture sutherland' does not exist. Kept at
+    // 'const' and pinned to Sutherland's value at the chamber temperature
+    // (294.55 K -> 1.817e-5 Pa.s) instead of the tutorial default 2.05e-5.
+    transport       const;
+    thermo          hConst;
+    equationOfState perfectGas;
+    specie          specie;
+    energy          sensibleEnthalpy;
+}
+
+chemistryReader foamChemistryReader;
+
+foamChemistryFile     "<constant>/reactions";
+
+foamChemistryThermoFile "<constant>/foam.dat";
+
+// Carrier gas: air. Condensible vapour: DBP (dibutyl phthalate).
+// The population is named "aerosol" (see constant/populationBalanceProperties)
+// to avoid confusion with the DBP vapour species.
+Sc              3.31;
+
+inertSpecie     air;
+
+aerosolVapor    DBP;
+
+// ************************************************************************* //

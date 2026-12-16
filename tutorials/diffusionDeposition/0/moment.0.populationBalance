@@ -1,0 +1,26 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class volScalarField;
+    object moment.0.populationBalance;
+}
+dimensions [0 -3 0 0 0 0 0];
+internalField uniform 1.5e6;
+boundaryField
+{
+    left
+    {
+        type fixedValue;
+        value uniform 2e6;
+    }
+    right
+    {
+        type fixedValue;
+        value uniform 1e6;
+    }
+    bottom { type zeroGradient; }
+    top    { type zeroGradient; }
+    front  { type empty; }
+    back   { type empty; }
+}

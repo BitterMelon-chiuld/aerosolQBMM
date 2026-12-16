@@ -1,0 +1,54 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      quadratureProperties;
+}
+
+// 2 moments / 1 Gauss node (monodisperse). sizeRef = 1e-6 so the node
+// abscissa a = M1/M0 = d/sizeRef is O(10) for the 2 um .. 30 um droplets this
+// case sweeps; the physical diameter is a*sizeRef.
+
+fieldMomentInversion    basicFieldMomentInversion;
+
+sizeRef                 1e-6;
+
+basicMomentInversion
+{
+    univariateMomentInversion   Gauss;
+}
+
+momentAdvection
+{
+    univariateMomentAdvection   aerosolTransport;
+
+    Cunningham      off;
+    thermophoresis  off;
+    SaffmanLift     off;
+    StokesEinstein  off;
+
+    // sweep.py rewrites this line:
+    //   none            -> Stokes drift, V = tau (g - U.grad(U))
+    //   SchillerNaumann -> implicit f = 1 + 0.15 Re^0.687
+    dragCorrection  SchillerNaumann;
+    dragMaxIter     50;
+    dragTol         1e-8;
+
+    basicMomentInversion
+    {
+        univariateMomentInversion Gauss;
+    }
+}
+
+moments
+(
+    (0)
+    (1)
+);
+
+nodes
+(
+    (0)
+);

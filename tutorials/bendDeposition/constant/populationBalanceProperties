@@ -1,0 +1,79 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           |                                                 |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      populationBalanceProperties;
+}
+
+// Structure expected by icoAerosolTransportFoam (see tutorials/
+// icoAerosolTransportFoam/90PipeBend/constant/populationBalanceProperties).
+
+populationBalanceModel aerosol;
+
+aerosolCoeffs
+{
+    // Water droplets (bentPipe: rho_l = 1000 kg/m3)
+    rhop            1000.0;
+    minM0           100.0;
+    sizeDefault     1e-9;
+    speciesCoupled  false;
+
+    saturation      off;
+    saturationModel
+    {
+        type AntoineExtended;
+        A   35.773;
+        B   -24053;
+        C   0.0;
+        D   -1.6402;
+        E   2.8006e-4;
+        F   1.0;
+    }
+
+    nucleation      off;
+    nucleationModel
+    {
+        nucleationModel none;
+    }
+
+    growth          off;
+    growthModel
+    {
+        growthModel     constant;
+        minAbscissa     1e-10;
+        maxAbscissa     1e10;
+    }
+
+    // icoAerosolTransportFoam trial: diffusion switched off
+    diffusionModel
+    {
+        diffusionModel  none;
+    }
+
+    aggregation     off;
+    aggregationKernel
+    {
+        aggregationKernel Brownian;
+    }
+
+// Absorbing wall, maps bentPipe walls/mixedAbsorbing
+odeCoeffs
+    {
+        ATol        1.0e-8;
+        RTol        1.0e-4;
+        fac         0.9;
+        facMin      0.5;
+        facMax      2.0;
+        minLocalDt  1.0e-5;
+    }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,16 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       uniformDimensionedVectorField;
+    location    "constant";
+    object      g;
+}
+
+// Gravity is zero on purpose. The AeroSolved aspiration case carries
+// g = (0 -9.81 0), but its wedge collapses the y direction, so gravity is
+// perpendicular to the (x,z) solution plane and does not drive an in-plane
+// drift. Setting it to zero here makes that explicit and matches the
+// gravity-free Belyaev & Levin reference.
+dimensions      [0 1 -2 0 0 0 0];
+value           (0 0 0);

@@ -1,0 +1,18 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1    # Run from this directory
+
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+
+# Straight-pipe mesh
+runApplication blockMesh
+
+# Bend the mesh into a 90 deg bend with the installed utility
+runApplication bendPipe -latestTime
+
+# Generate the initial moment fields from system/momentGenerationDict
+runApplication generateMoments
+
+# Run the solver
+runApplication $(getApplication)
+
+# ----------------------------------------------------------------- end-of-file

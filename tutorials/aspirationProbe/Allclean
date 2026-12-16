@@ -1,0 +1,10 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1    # Run from this directory
+
+. ${WM_PROJECT_DIR:?}/bin/tools/CleanFunctions
+
+cleanCase
+rm -rf jobs cells.npz sweep.csv compare.pdf
+rm -f log.* 0/C 0/Cx 0/Cy 0/Cz 0/V
+
+# ----------------------------------------------------------------- end-of-file

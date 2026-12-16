@@ -1,0 +1,84 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSchemes;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+ddtSchemes
+{
+    default         Euler;
+}
+
+gradSchemes
+{
+    default         Gauss linear;
+}
+
+divSchemes
+{
+    default                     none;
+
+    div(phi,U)                  Gauss limitedLinearV 1;
+
+    div(phi,K)                  Gauss limitedLinear 1;
+    div(phi,h)                  Gauss limitedLinear 1;
+    div(phi,k)                  Gauss limitedLinear 1;
+    div(phi,epsilon)            Gauss limitedLinear 1;
+
+    div(phi,Yi_h)               Gauss multivariateSelection
+    {
+        air                     limitedLinear01 1;
+        DBP                     limitedLinear01 1;
+        h                       limitedLinear 1;
+    }
+
+    div(phiv,p)                 Gauss limitedLinear 1;
+
+    div(((rho*nuEff)*dev2(T(grad(U)))))     Gauss linear;
+
+    // The aerosol moment advection builds its own fluxes (kinetic scheme) and
+    // does not request a div scheme; kept for parity with the tutorials.
+    div(phi,moment)             Gauss upwind;
+}
+
+laplacianSchemes
+{
+    default         Gauss linear corrected;
+}
+
+interpolationSchemes
+{
+    default         linear;
+
+    reconstruct(U)          upwind;
+    reconstruct(weight)     upwind;
+    reconstruct(abscissa)   upwind;
+}
+
+snGradSchemes
+{
+    default         corrected;
+}
+
+wallDist
+{
+    method          meshWave;
+}
+
+fluxRequired
+{
+    default         no;
+    p_rgh;
+}
+
+// ************************************************************************* //

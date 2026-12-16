@@ -1,0 +1,78 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      setFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Copied from aerosolved-master/cases/LFDC/Nguyen/system/setFieldsDict.
+//
+// boxToCell sets the interior of each region, boxToFace sets the wall faces:
+// the mesh has a single 'walls' patch, so the pre-heater / condenser split can
+// only be imposed on the face values.
+//
+//   pre-heater: x < 0.1 m -> 375.15 K (102.0 C)
+//   condenser : x > 0.1 m -> 294.55 K ( 21.4 C)
+//
+// The boxToFace boxes start at z = 0.00499, just below the wall at
+// z = 0.00499524, so they select the wall faces without catching the wedge or
+// inlet/outlet faces. Those face centres sit at r_mid*cos(2.5 deg) with
+// r_mid <= R - dr/2, i.e. at most 0.0049515 with 64 radial cells (0.0049512
+// with 32), so the threshold still separates them from the wall at 0.00499524.
+// It would need revisiting above ~128 radial cells.
+
+regions
+(
+    boxToCell
+    {
+        box (0 -1 0) (0.1 1 1);
+
+        fieldValues
+        (
+            volScalarFieldValue T 375.15
+        );
+    }
+
+    boxToFace
+    {
+        box (0 -1 0.00499) (0.1 1 1);
+
+        fieldValues
+        (
+            volScalarFieldValue T 375.15
+            volScalarFieldValue DBP 1.034262e-03
+        );
+    }
+
+    boxToCell
+    {
+        box (0.1 -1 0) (1 1 1);
+
+        fieldValues
+        (
+            volScalarFieldValue T 294.55
+        );
+    }
+
+    boxToFace
+    {
+        box (0.1 -1 0.00499) (1 1 1);
+
+        fieldValues
+        (
+            volScalarFieldValue T 294.55
+            volScalarFieldValue DBP 2.3295e-7
+        );
+    }
+);
+
+// ************************************************************************* //

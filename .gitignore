@@ -1,0 +1,28 @@
+# OpenFOAM build products
+lnInclude/
+Make/linux*/
+*.o
+*.dep
+*.so
+
+# OpenFOAM run products
+[1-9]*/
+[1-9][0-9]*/
+processor*/
+postProcessing/
+polyMesh/
+*.log
+log.*
+
+# Tutorial products
+runs/
+jobs/
+sweep.csv
+eta_st.csv
+*.pdf
+*.png
+
+# Python
+__pycache__/
+*.pyc
+.venv/

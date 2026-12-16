@@ -1,0 +1,61 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      moment.0.populationBalance;
+}
+
+// Monodisperse number concentration. Uniform unit seed; the inlet is held at
+// the same value, so the aspiration efficiency is A = <M0> / A_inlet with
+// A_inlet = 1 (see sweep.py).
+// sweep.py overwrites the internalField and inlet value per diameter.
+
+dimensions      [0 -3 0 0 0 0 0];
+
+internalField   uniform 1e6;
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform 1e6;
+    }
+
+    outletProbe
+    {
+        type            zeroGradient;
+    }
+
+    outletFlow
+    {
+        type            zeroGradient;
+    }
+
+    top
+    {
+        type            zeroGradient;
+    }
+
+    wallProbe
+    {
+        type            zeroGradient;
+    }
+
+    wedgeFront
+    {
+        type            wedge;
+    }
+
+    wedgeBack
+    {
+        type            wedge;
+    }
+
+    axis
+    {
+        type            symmetryPlane;
+    }
+}

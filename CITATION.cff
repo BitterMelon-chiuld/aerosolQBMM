@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated manuscript and this source archive."
+type: software
+title: "aerosolQBMM: A quadrature-based moment framework for coupled aerosol dynamics and transport in OpenFOAM"
+version: 1.0.0
+date-released: 2026-12-14
+license: GPL-3.0-only
+authors:
+  - family-names: Qiu
+    given-names: Sirun
+    email: shirun.qiu@gtiit.edu.cn
+    affiliation: "Southern University of Science and Technology; Guangdong Technion - Israel Institute of Technology"
+  - family-names: He
+    given-names: Yijian
+    email: he.yijian@gtiit.edu.cn
+    affiliation: "Guangdong Technion - Israel Institute of Technology"
+  - family-names: Wang
+    given-names: Lian-Ping
+    email: wanglp@sustech.edu.cn
+    affiliation: "Southern University of Science and Technology"
+  - family-names: Kong
+    given-names: Bo
+    email: bo.kong@gtiit.edu.cn
+    affiliation: "Guangdong Technion - Israel Institute of Technology"
+abstract: >-
+  OpenFOAM v2412 implementation of a quadrature-based moment framework for coupled aerosol
+  dynamics and transport, including homogeneous nucleation (classical Becker-Doring and
+  self-consistent correction), condensational growth, Brownian coagulation, size-dependent
+  slip and drag correction, thermophoresis, Stokes-Einstein diffusion, wall deposition and
+  cell-wise vapor-moment coupling. Includes five self-contained verification and validation
+  tutorials.
+keywords:
+  - Population balance equation
+  - Quadrature method of moments
+  - Aerosol dynamics
+  - Homogeneous nucleation
+  - Particle deposition
+  - OpenFOAM

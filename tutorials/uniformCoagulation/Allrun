@@ -1,0 +1,10 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1    # Run from this directory
+
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+
+# pbeAerosolFoam builds its own single-cell mesh, so there is no blockMesh
+# step and no mesh to clean up beyond the written time directories.
+runApplication $(getApplication)
+
+# ----------------------------------------------------------------- end-of-file

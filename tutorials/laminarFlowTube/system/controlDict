@@ -1,0 +1,138 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+FoamFile
+{
+    version         2;
+    format          ascii;
+    class           dictionary;
+    object          controlDict;
+}
+
+application     reactingAerosolTransportFoam;
+
+startFrom       startTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         10;
+
+deltaT          1e-05;
+
+writeControl    adjustable;
+
+writeInterval   1;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  10;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   10;
+
+graphFormat     raw;
+
+runTimeModifiable no;
+
+adjustTimeStep  yes;
+
+maxCo           0.5;
+
+maxDeltaT       0.01;
+
+libs            ( "libfieldFunctionObjects.so" "libsampling.so" );
+
+functions
+{
+    probes
+    {
+        type            probes;
+        libs            ( "libsampling.so" );
+        writeControl    writeTime;
+        fields          ( U T p_rgh DBP air RH d.aerosol moment.0.aerosol moment.1.aerosol moment.2.aerosol moment.3.aerosol moment.4.aerosol moment.5.aerosol );
+        probeLocations  ( ( 0.1 0 0 ) ( 0.3 0 0 ) ( 0.5 0 0 ) ( 0.7499 0 0 ) ( 0.7499 0 0.0049 ) );
+    }
+    inletNumberFlux
+    {
+        type            surfaceFieldValue;
+        libs            ( "libfieldFunctionObjects.so" );
+        regionType      patch;
+        name            inlet;
+        fields          ( moment.0.aerosol );
+        operation       weightedSum;
+        weightField     phi;
+        writeFields     false;
+        writeControl    writeTime;
+    }
+    outletNumberFlux
+    {
+        type            surfaceFieldValue;
+        libs            ( "libfieldFunctionObjects.so" );
+        regionType      patch;
+        name            outlet;
+        fields          ( moment.0.aerosol );
+        operation       weightedSum;
+        weightField     phi;
+        writeFields     false;
+        writeControl    writeTime;
+    }
+    totalNumber
+    {
+        type            volFieldValue;
+        libs            ( "libfieldFunctionObjects.so" );
+        fields          ( moment.0.aerosol );
+        operation       volIntegrate;
+        writeFields     false;
+        writeControl    writeTime;
+    }
+    vaporMass
+    {
+        type            volFieldValue;
+        libs            ( "libfieldFunctionObjects.so" );
+        fields          ( DBP );
+        weightField     rho;
+        operation       weightedVolIntegrate;
+        writeFields     false;
+        writeControl    writeTime;
+    }
+    // NOTE: this reports pi/6 * sizeRef^3 times the physical particle mass, so
+    // multiply by 6/pi to undo the (pi/6) and by 1/sizeRef^3 to undo the
+    // moment scaling. m3 = integral n(d) d^3 dd is N*d^3, NOT the particle
+    // volume fraction - that is (pi/6)*m3 - and the stored moments are
+    // m_k = sum_i w_i (a_i/sizeRef)^k, so the physical m3 is sizeRef^3 times
+    // the stored one. volFieldValue has no scale factor, hence the comment.
+    particleMass
+    {
+        type            volFieldValue;
+        libs            ( "libfieldFunctionObjects.so" );
+        fields          ( moment.3.aerosol );
+        weightField     rho.aerosol;
+        operation       weightedVolIntegrate;
+        writeFields     false;
+        writeControl    writeTime;
+    }
+    totalMass
+    {
+        type            volFieldValue;
+        libs            ( "libfieldFunctionObjects.so" );
+        fields          ( rho );
+        operation       volIntegrate;
+        writeFields     false;
+        writeControl    writeTime;
+    }
+}
+
+
+// ************************************************************************* //

@@ -1,0 +1,174 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      populationBalanceProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Port of aerosolved-master/cases/LFDC/Nguyen (Nguyen et al. 1987 laminar
+// flow diffusion chamber).  See ../../README.md for the mapping and for the
+// list of known differences against AeroSolved.
+//
+// Population name "aerosol" -> fields moment.{0..3}.aerosol, rho.aerosol,
+// pv.aerosol, pSat.aerosol, lambda.aerosol, and quadratureProperties.aerosol.
+
+populations
+(
+    aerosol
+);
+
+steadyFlow          false;
+
+aerosol
+{
+    populationBalanceModel aerosol;
+
+    aerosolCoeffs
+    {
+        vaporCoupledOde on;
+        vaporSubSteps   4;
+        // DBP particle density rho = 1288.63 - 0.826*T [kg/m3].  This is
+        // exactly the AeroSolved dispersed-phase icoPolynomial correlation
+        // rhoCoeffs (1.28863038328e+03, -8.26005401974e-01) for the Nguyen
+        // case; see aerosolPopulationBalance::updateRhop().
+        rhopModel       DBP;
+
+        minM0           100.0;      // /m3 (SI), floor applied by checkCorrectMoments
+        sizeDefault     1e-9;       // m,  floor diameter / seed mode
+
+        // seedSigmaG sets the width of the moment set that checkCorrectMoments()
+        // imposes where the aerosol has evaporated; the library default is 1.0,
+        // i.e. the original strictly monodisperse reset. A finite width does
+        // survive with the current sizeRef = 1e-9 (measured sigma_g = 1.5000),
+        // but it does not with sizeRef = 1, where the Gauss inversion is too
+        // ill-conditioned to represent the seed. Left at its default here so the
+        // case matches the archived reference in results_*.
+        speciesCoupled  true;
+
+        // pSat_DBP(T) = 2.19657e14 * exp(-11497/T) Pa, i.e. AeroSolved's
+        // 'pSat exponential 2.19657e14 -1.1497e4 -1'.  OpenFOAM's Antoine
+        // model gives exp(A + B/(C+T)), hence A = ln(2.19657e14) = 33.0232053.
+        saturation      on;
+        saturationModel
+        {
+            type        Antoine;
+            A           33.0232053;
+            B           -11497.0;
+            C           0.0;
+        }
+
+        // Classical nucleation. The surface tension sigma(T) = 5.88737e-2 -
+        // 8.63e-5*T N/m is hard-coded in all these models and is identical to
+        // the AeroSolved DBP correlation
+        // 'sigma polynomial ((5.88737164982e-02 0.)(-8.63e-05 1.))'.
+        //
+        // aerosolvedNucleation is a direct single-component port of AeroSolved's
+        // coupledNucleation: J = K*Zec*zc, with the equilibrium-cluster term
+        // (pSat/kT)*exp(sigma*s1/kT) (s1 = monomer surface area) that the
+        // textbook Winkelmann/BeckerDoring/classBeckerDoring forms all drop -
+        // those sit 1e6..1e7 lower at the LFDC hot spot, which shows up as far
+        // too few nuclei. sccBeckerDoring carries the same term and agrees to
+        // Z*beta*/(K*Zec) = 0.4..0.6 over S = 100..4400; this one uses
+        // AeroSolved's kinetic group K*Zec exactly. See nucleation_compare.py.
+        //
+        // All these models return nNuc in SI (1/m3/s), which is what the moments
+        // need: they are SI too.
+        nucleation      on;
+        nucleationModel
+        {
+            nucleationModel sccBeckerDoring;
+            name            aerosol;
+            molWeight       278.35;
+        }
+
+        growth          on;
+        growthModel
+        {
+            growthModel vaporCondensationGrowth;
+            name        aerosol;
+            molWeight   278.35;
+            // Vapour diffusivity Dv = DvCoeff*T^DvExponent [m^2/s]. The library
+            // default is the original hard-coded 5.3192e-11*T^1.75; here we use
+            // AeroSolved's DBP-in-air correlation, 'diffusivities { DBP
+            // 1(8.8157124E-10 1.5 0 0) NSRDS2; }', i.e. 8.8157124e-10*T^1.5.
+            // About 4x larger than the default over the chamber temperature
+            // range (4.46e-6 vs 1.11e-6 m^2/s at 294.55 K).
+            //
+            // The old 'Diffusivity 2e-6' key was never read by this model.
+            DvCoeff     8.8157124e-10;
+            DvExponent  1.5;
+            // AeroSolved's coupledCondensation sets its Fuchs-Sutugin factor to
+            // unity, i.e. it uses the continuum expression at every Knudsen
+            // number. 'off' reproduces that; the library default is 'on'
+            // (continuum below Kn=0.1, free-molecular above Kn=10, harmonic mean
+            // in between). The two differ by only ~24% at 1 um but by ~100x at
+            // the 2 nm critical size, which is where the nucleation/condensation
+            // competition is decided.
+            KnudsenTransition off;
+
+            // Kelvin (curvature) effect, pdiff = pv - Ke*pSat,
+            // Ke = exp(4*sigma*v/(k_B*T*d)). Kept OFF: both ways of evaluating
+            // it blow this case up, and neither can be compared to the
+            // archived run.
+            //
+            // AeroSolved's LFDC case does set 'KelvinEffect true', but it
+            // feeds ONE diameter per cell into the rate, dcm = M1/M0
+            // (fixedSectional.C:287,351), clamped to diameter.min = 1e-9 m.
+            // 'KelvinDiameter mean' below reproduces that using d.aerosol
+            // (= m3/m2); 'node' instead uses every quadrature node.
+            //
+            // Measured 2026-09-21, t=10 case, only this key changed:
+            //   node -> S 178->1872, nNuc 9.1e13->9.8e20, smallest abscissa
+            //           1.7e-20 m, SIGFPE in Kg's exp() at t = 0.743 s
+            //   mean -> S (domain max) 347->4999 and climbing, m0 5.8e19 at
+            //           d = 1.7e-18 m in the cold near-wall region, SIGFPE at
+            //           t = 1.430 s
+            // In the burst region itself Ke(mean) really is 1.01-1.02
+            // (d.aerosol = 0.5-2.0 um there, measured from the archive), so the
+            // mean variant is inert *locally* but not globally: wherever the
+            // mean diameter is still at the nm scale the vapour has no sink.
+            // AeroSolved's own grid (yMin = 1e-25 kg = 0.57 nm) does contain
+            // the fresh nuclei, so their switch cannot be assumed inert either.
+            KelvinEffect   off;
+            KelvinDiameter node;
+        }
+
+        // No Brownian diffusion of particles, matching AeroSolved's
+        // 'dispersedDiffusion { type none; }'.
+        diffusionModel
+        {
+            diffusionModel  none;
+        }
+
+        // Coagulation is negligible here (short residence time, low number
+        // density); AeroSolved sets 'coalescence { type none; }'.
+        aggregation     off;
+
+        // No wall deposition either: AeroSolved's driftFluxModel is entirely
+        // 'none', which makes its mixedAbsorbing wall flux vanish.  The moment
+        // wall boundary conditions are therefore zeroGradient.
+
+        odeCoeffs
+        {
+            ATol        1.0e-8;
+            RTol        1.0e-4;
+            fac         0.9;
+            facMin      0.5;
+            facMax      2.0;
+            minLocalDt  1.0e-9;
+            solveOde  off;
+        }
+    }
+}
+
+// ************************************************************************* //

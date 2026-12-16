@@ -1,0 +1,11 @@
+subModels/aerosolvedNucleation/aerosolvedNucleation.C
+subModels/classBeckerDoringNucleation/classBeckerDoringNucleation.C
+subModels/sccBeckerDoringNucleation/sccBeckerDoringNucleation.C
+subModels/vaporCondensationGrowth/vaporCondensationGrowth.C
+
+subModels/aerosolTransportUnivariateAdvection/aerosolTransportUnivariateAdvection.C
+
+aerosolPopulationBalance/aerosolPopulationBalance.C
+populationBalanceSystem/populationBalanceSystem.C
+
+LIB = $(FOAM_MODULE_LIBBIN)/libaerosolQBMMPopulationBalanceAerosol

@@ -1,0 +1,48 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+FoamFile
+{
+    version         2;
+    format          ascii;
+    class           dictionary;
+    location        "constant";
+    object          quadratureProperties;
+}
+
+fieldMomentInversion basicFieldMomentInversion;
+
+sizeRef         1e-06;
+
+basicMomentInversion
+{
+    univariateMomentInversion Gauss;
+}
+
+momentAdvection
+{
+    univariateMomentAdvection aerosolTransport;
+    Cunningham      off;
+    thermophoresis  off;
+    SaffmanLift     off;
+    StokesEinstein  on;
+    StokesEinsteinDiameter 3e-11;
+    inertialDrift   false;
+    driftTransport  off;
+    basicMomentInversion
+    {
+        univariateMomentInversion Gauss;
+    }
+}
+
+moments         ( ( 0 ) ( 1 ) );
+
+nodes           ( ( 0 ) );
+
+
+// ************************************************************************* //

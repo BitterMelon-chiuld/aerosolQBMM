@@ -1,0 +1,18 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}
+
+transportModel  Newtonian;
+
+nu              [0 2 -1 0 0 0 0]      1.5585e-5;   // mu/rho = 1.81e-5/1.1614
+
+rhop        1000;
+
+rhof        1.1614;
+
+T           300;

@@ -1,0 +1,58 @@
+#!/bin/sh
+set -eu
+
+cd "${0%/*}" || exit 1
+
+L=2.0e-4
+TL=300.0
+TR=600.0
+
+./Allclean
+blockMesh > log.blockMesh 2>&1
+postProcess -func writeCellCentres -time 0 > log.centres 2>&1
+
+awk -v L="$L" -v TL="$TL" -v TR="$TR" '
+    BEGIN { inside = 0 }
+    /^internalField/ { inside = 1; next }
+    inside == 1 && /^\(/ { inside = 2; next }
+    inside == 2 && /^\)/ { exit }
+    inside == 2 {
+        for (i = 1; i <= NF; ++i) {
+            printf "%.12g\n", TL + (TR - TL)*$i/L;
+        }
+    }
+' 0/Cx > T.values
+
+ncells=$(wc -l < T.values | tr -d ' ')
+{
+    cat <<EOH
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class volScalarField;
+    object T;
+}
+dimensions [0 0 0 1 0 0 0];
+internalField nonuniform List<scalar>
+$ncells
+(
+EOH
+    cat T.values
+    cat <<EOH
+);
+boundaryField
+{
+    left   { type fixedValue; value uniform $TL; }
+    right  { type fixedValue; value uniform $TR; }
+    bottom { type zeroGradient; }
+    top    { type zeroGradient; }
+    front  { type empty; }
+    back   { type empty; }
+}
+EOH
+} > 0/T
+rm -f T.values 0/C 0/Cx 0/Cy 0/Cz
+
+icoAerosolTransportFoam > log.icoAerosolTransportFoam 2>&1
+python3 verify.py

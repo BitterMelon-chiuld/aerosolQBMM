@@ -1,0 +1,100 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      quadratureProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// sizeRef = 1 nm, i.e. the stored moments are m_k = sum_i w_i (a_i/1 nm)^k and
+// the stored abscissae are O(1) for a nm-to-um aerosol.
+//
+// The reason is numerical, not cosmetic. With sizeRef = 1 (abscissae in metres)
+// the normalised moments of a 1 nm seed span 44 decades, and the Hankel matrix
+// that the Gauss inversion has to factor has a condition number of 6.3e36 for
+// 3 nodes (4.8e18 for 2) against ~16 significant digits in double precision.
+// The inversion therefore falls back to a degenerate rule and
+// quadratureApproximation::updateQuadrature() -> updateMoments() rewrites the
+// moments from it, which is why any seed shape collapses to a monodisperse set
+// at m1/m0. At sizeRef = 1e-9 the same condition numbers are 458 (3 nodes) and
+// 25 (2 nodes).
+//
+// calcSpeciesTransfer() carries the matching physical factor, sizeRef^3, so the
+// vapour/particle mass coupling stays consistent for any sizeRef. Note that
+// quadratureNode::d() returns abscissa*sizeRef, so everything that consumes a
+// particle diameter (slip velocity, growth models, the 1e-9 abscissa floor in
+// the advection, maxSlipAbscissa) is already in physical units.
+//
+// Abscissae are stored in units of sizeRef, so the 1e-6 threshold that triggers
+// quadratureApproximation's "minimum abscissa value is too small" warning is now
+// compared against O(1) values and the warning no longer fires.
+
+fieldMomentInversion    basicFieldMomentInversion;
+
+basicMomentInversion
+{
+    univariateMomentInversion   Gauss;
+}
+
+momentAdvection
+{
+    univariateMomentAdvection   aerosolTransport;
+
+    // Cunningham must be ON: it is the only thing that creates the
+    // lambda.<population> field, which vaporCondensationGrowth looks up
+    // unconditionally in its constructor.  Physically it only affects the
+    // slip velocity, which is ~1e-6 m/s here (~5e-6 of U).
+    Cunningham      on;
+    SaffmanLift     off;
+    thermophoresis  off;
+    StokesEinstein  off;
+
+    // Guard against a degenerate moment inversion returning an unphysically
+    // large node diameter. The seed aerosol evaporates in the dry condenser
+    // until checkCorrectMoments() floors the moments to a strictly
+    // monodisperse state, which is exactly degenerate for an n-node Gauss
+    // inversion; with 4 moments one of the abscissae ran away to ~1.5e-4 m.
+    // Since the slip velocity scales with d^2, that collapsed the aerosol
+    // Courant number and drove deltaT from 8e-4 down to 1e-8. The physical
+    // particle range of this case is ~6 nm to ~6 um, so 1e-5 m (10 um) caps
+    // the numerical artefact without touching the physics. The library default
+    // is GREAT, i.e. no cap.
+    maxSlipAbscissa 1e-5;
+
+    basicMomentInversion
+    {
+        univariateMomentInversion Gauss;
+    }
+}
+
+// 6 moments / 3 Gauss nodes. Everything else in the case is unchanged, so a
+// difference in the outlet distribution isolates the moment closure.
+sizeRef         1e-9;   // 1 nm; see the note above
+
+moments
+(
+    (0)
+    (1)
+    (2)
+    (3)
+    (4)
+    (5)
+);
+
+nodes
+(
+    (0)
+    (1)
+    (2)
+);
+
+// ************************************************************************* //

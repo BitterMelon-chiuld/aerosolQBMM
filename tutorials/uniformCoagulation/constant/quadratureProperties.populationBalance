@@ -1,0 +1,76 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      quadratureProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// QMOM (Gauss) with 6 moments / 3 nodes. sweep.py rewrites this file for the
+// 4- and 8-moment variants.
+//
+// sizeRef = 1 nm. The stored moments are m_k = sum_i w_i (a_i/1 nm)^k and the
+// stored abscissae are the diameters in nm, so a 10 nm to 1 um aerosol has
+// O(1..1e3) abscissae. With sizeRef = 1 (abscissae in metres) the normalised
+// moments of this 10 nm aerosol span 27 decades and the Hankel matrix solved by
+// the Gauss inversion is far too ill-conditioned to invert in double
+// precision; see the long note in cases/LFDC_qbmm for the measurements.
+//
+// quadratureNode::d() returns abscissa*sizeRef, so the aggregation kernel
+// always receives physical diameters in metres.
+
+fieldMomentInversion    basicFieldMomentInversion;
+
+basicMomentInversion
+{
+    univariateMomentInversion   Gauss;
+}
+
+momentAdvection
+{
+    // No advection at all: U = 0, no particle diffusion and no condensation
+    // growth, so every flux in the moment equations is identically zero.
+    //
+    // 'aerosolTransport' would be the natural choice but its constructor does
+    // mesh().time().lookupObject<meshObjects::gravity>("g"), and pbeAerosolFoam
+    // never constructs that object (it is the only solver here that omits
+    // readGravitationalAcceleration.H), so it aborts with "failed lookup of g".
+    // Since the advection contributes nothing in this case, noAdvection is
+    // equivalent and keeps the solver untouched.
+    univariateMomentAdvection   noAdvection;
+
+    basicMomentInversion
+    {
+        univariateMomentInversion Gauss;
+    }
+}
+
+sizeRef         1e-9;
+
+moments
+(
+    (0)
+    (1)
+    (2)
+    (3)
+    (4)
+    (5)
+);
+
+nodes
+(
+    (0)
+    (1)
+    (2)
+);
+
+// ************************************************************************* //

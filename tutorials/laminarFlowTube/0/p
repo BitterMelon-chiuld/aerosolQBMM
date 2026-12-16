@@ -1,0 +1,64 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      p;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Thermodynamic pressure, maintained by the thermo package.
+//
+// AeroSolved has no equivalent field: aerosolEulerFoam solves the pressure
+// directly with totalPressure at the outlet. reactingAerosolTransportFoam is a
+// rhoPimpleFoam-family solver and solves p_rgh, so p and p_rgh follow the
+// rhoPimpleFoam convention here.
+
+dimensions      [1 -1 -2 0 0 0 0];
+
+internalField   uniform 1e5;
+
+boundaryField
+{
+    inlet
+    {
+        type        calculated;
+        value       $internalField;
+    }
+
+    outlet
+    {
+        type        calculated;
+        value       $internalField;
+    }
+
+    walls
+    {
+        type        calculated;
+        value       $internalField;
+    }
+
+    front
+    {
+        type        wedge;
+    }
+
+    back
+    {
+        type        wedge;
+    }
+
+    axis
+    {
+        type        empty;
+    }
+}
+
+// ************************************************************************* //

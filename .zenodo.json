@@ -1,0 +1,36 @@
+{
+  "title": "aerosolQBMM: A quadrature-based moment framework for coupled aerosol dynamics and transport in OpenFOAM",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "GPL-3.0-only",
+  "version": "1.0.0",
+  "publication_date": "2026-12-14",
+  "creators": [
+    {
+      "name": "Qiu, Sirun",
+      "affiliation": "Southern University of Science and Technology; Guangdong Technion - Israel Institute of Technology"
+    },
+    {
+      "name": "He, Yijian",
+      "affiliation": "Guangdong Technion - Israel Institute of Technology"
+    },
+    {
+      "name": "Wang, Lian-Ping",
+      "affiliation": "Southern University of Science and Technology"
+    },
+    {
+      "name": "Kong, Bo",
+      "affiliation": "Guangdong Technion - Israel Institute of Technology"
+    }
+  ],
+  "description": "OpenFOAM v2412 implementation of a quadrature-based moment framework for coupled aerosol dynamics and transport, including homogeneous nucleation, condensational growth, Brownian coagulation, size-dependent slip, Schiller-Naumann drag correction, thermophoresis, Stokes-Einstein Brownian diffusion, wall deposition and mass-consistent vapor-moment coupling. Includes five self-contained verification and validation tutorials.",
+  "keywords": [
+    "Population balance equation",
+    "Quadrature method of moments",
+    "Aerosol dynamics",
+    "Homogeneous nucleation",
+    "Particle deposition",
+    "OpenFOAM"
+  ],
+  "notes": "Source archive version 1.0.0 prepared for submission as a Computer Programs in Physics (CPiP) article to Computer Physics Communications."
+}

@@ -1,0 +1,30 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      decomposeParDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// The wedge mesh has a single cell across the azimuth, so the mesh can only
+// be split along x (and z). Splitting along x alone also keeps the axial
+// inlet/outlet patches whole, which the moment advection scheme prefers.
+numberOfSubdomains 16;
+
+method              simple;
+
+simpleCoeffs
+{
+    n               (16 1 1);
+    delta           1e-3;
+}
+
+// ************************************************************************* //
