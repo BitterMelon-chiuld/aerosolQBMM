@@ -5,6 +5,9 @@ title: "aerosolQBMM: A quadrature-based moment framework for coupled aerosol dyn
 version: 1.0.0
 date-released: 2026-12-14
 license: GPL-3.0-only
+repository-code: "https://github.com/BitterMelon-chiuld/aerosolQBMM"
+doi: "10.5281/zenodo.25299704"
+url: "https://doi.org/10.5281/zenodo.25299704"
 authors:
   - family-names: Qiu
     given-names: Sirun

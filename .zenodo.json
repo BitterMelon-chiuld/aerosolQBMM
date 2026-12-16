@@ -32,5 +32,5 @@
     "Particle deposition",
     "OpenFOAM"
   ],
-  "notes": "Source archive version 1.0.0 prepared for submission as a Computer Programs in Physics (CPiP) article to Computer Physics Communications."
+  "notes": "Source archive version 1.0.0 prepared for submission as a Computer Programs in Physics (CPiP) article to Computer Physics Communications. Developer repository: https://github.com/BitterMelon-chiuld/aerosolQBMM; version DOI: 10.5281/zenodo.25299704."
 }
