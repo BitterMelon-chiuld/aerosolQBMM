@@ -3,7 +3,7 @@
   "upload_type": "software",
   "access_right": "open",
   "license": "GPL-3.0-only",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publication_date": "2026-12-18",
   "creators": [
     {
@@ -28,5 +28,5 @@
     "Particle deposition",
     "OpenFOAM"
   ],
-  "notes": "Source archive version 1.0.1 prepared for submission as a Computer Programs in Physics (CPiP) article to Computer Physics Communications. Developer repository: https://github.com/ShirunQiu/aerosolQBMM; version DOI: 10.5281/zenodo.25335990."
+  "notes": "Source archive version 1.0.2 prepared for submission as a Computer Programs in Physics (CPiP) article to Computer Physics Communications. Developer repository: https://github.com/ShirunQiu/aerosolQBMM; version DOI: 10.5281/zenodo.25338264."
 }

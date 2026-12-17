@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2 — 2026-12-18
+
+Fresh release under a new Zenodo DOI after the repository and metadata migration.
+
+- Updated the GitHub repository URL to `https://github.com/ShirunQiu/aerosolQBMM`.
+- Kept the software authors as Sirun Qiu, Yijian He and Bo Kong.
+- Rebuilt the source archive and citation metadata with the new Zenodo DOI.
+- No source-code or numerical-result changes.
+
 ## 1.0.1 — 2026-12-18
 
 Metadata-only release.

@@ -2,12 +2,12 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the associated manuscript and this source archive."
 type: software
 title: "aerosolQBMM: A quadrature-based moment framework for coupled aerosol dynamics and transport in OpenFOAM"
-version: 1.0.1
+version: 1.0.2
 date-released: 2026-12-18
 license: GPL-3.0-only
 repository-code: "https://github.com/ShirunQiu/aerosolQBMM"
-doi: "10.5281/zenodo.25335990"
-url: "https://doi.org/10.5281/zenodo.25335990"
+doi: "10.5281/zenodo.25338264"
+url: "https://doi.org/10.5281/zenodo.25338264"
 authors:
   - family-names: Qiu
     given-names: Sirun
