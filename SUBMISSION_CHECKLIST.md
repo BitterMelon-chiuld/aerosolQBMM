@@ -16,9 +16,9 @@ manuscript's Program Summary.
 - [x] GPL-3.0-only distribution licence in `LICENSE`.
 - [x] Provenance and third-party notices in `NOTICE.md`.
 - [x] Citation metadata in `CITATION.cff`; Zenodo metadata in `.zenodo.json`.
-- [ ] Public repository URL assigned and checked.
-- [ ] Final release tag or commit hash assigned.
-- [ ] Exact source archive deposited on Zenodo and DOI obtained.
+- [x] Public repository URL assigned and checked.
+- [x] Final release tag or commit hash assigned.
+- [x] Exact source archive deposited on Zenodo and DOI obtained.
 
 ## Build and dependencies
 
@@ -32,7 +32,7 @@ manuscript's Program Summary.
 
 ## Tutorials and verification
 
-- [x] Four self-contained OpenFOAM tutorials with input files, `Allrun` and `Allclean`.
+- [x] Five self-contained OpenFOAM tutorials with input files, `Allrun` and `Allclean`.
 - [x] Zero-dimensional coagulation check against an analytical constant-kernel solution.
 - [x] Aspiration-probe comparison with the Belyaev--Levin correlation and AeroSolved.
 - [x] Bend-deposition comparison with Pui et al., Pilou et al. and AeroSolved.

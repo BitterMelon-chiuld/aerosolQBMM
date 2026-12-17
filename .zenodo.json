@@ -3,8 +3,8 @@
   "upload_type": "software",
   "access_right": "open",
   "license": "GPL-3.0-only",
-  "version": "1.0.0",
-  "publication_date": "2026-12-14",
+  "version": "1.0.1",
+  "publication_date": "2026-12-18",
   "creators": [
     {
       "name": "Qiu, Sirun",
@@ -13,10 +13,6 @@
     {
       "name": "He, Yijian",
       "affiliation": "Guangdong Technion - Israel Institute of Technology"
-    },
-    {
-      "name": "Wang, Lian-Ping",
-      "affiliation": "Southern University of Science and Technology"
     },
     {
       "name": "Kong, Bo",
@@ -32,5 +28,5 @@
     "Particle deposition",
     "OpenFOAM"
   ],
-  "notes": "Source archive version 1.0.0 prepared for submission as a Computer Programs in Physics (CPiP) article to Computer Physics Communications. Developer repository: https://github.com/BitterMelon-chiuld/aerosolQBMM; version DOI: 10.5281/zenodo.25299704."
+  "notes": "Source archive version 1.0.1 prepared for submission as a Computer Programs in Physics (CPiP) article to Computer Physics Communications. Developer repository: https://github.com/ShirunQiu/aerosolQBMM; version DOI: 10.5281/zenodo.25335990."
 }

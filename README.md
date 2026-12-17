@@ -1,6 +1,6 @@
 # aerosolQBMM
 
-**Version 1.0.0 — Computer Physics Communications (CPiP) source archive**
+**Version 1.0.1 — Computer Physics Communications (CPiP) source archive**
 
 `aerosolQBMM` is a quadrature-based moment framework for coupled aerosol dynamics and
 transport in OpenFOAM. It couples incompressible or compressible carrier flow, energy and
@@ -124,7 +124,7 @@ scripts/              installation and source-release packaging checks
 scripts/package-release.sh
 ```
 
-Generates `../dist/aerosolQBMM-v1.0.0-source.tar.gz` and `../dist/SHA256SUMS` after
+Generates `../dist/aerosolQBMM-v1.0.1-source.tar.gz` and `../dist/SHA256SUMS` after
 verifying required files and rejecting compiled objects, generated meshes or run outputs.
 
 ## License, provenance and citation
@@ -132,6 +132,5 @@ verifying required files and rejecting compiled objects, generated meshes or run
 Distributed under the GNU General Public License v3.0 (`GPL-3.0-only`); see `LICENSE`
 and `NOTICE.md`. Citation metadata are provided in `CITATION.cff`.
 
-Authors: Sirun Qiu, Yijian He, Lian-Ping Wang (corresponding author,
-`wanglp@sustech.edu.cn`) and Bo Kong (corresponding author,
+Authors: Sirun Qiu, Yijian He and Bo Kong (corresponding author,
 `bo.kong@gtiit.edu.cn`).

@@ -1,6 +1,6 @@
 # aerosolQBMM dependencies and build inventory
 
-Inventory date: 2026-11-25. Release version: 1.0.0.
+Inventory date: 2026-11-25. Release version: 1.0.1.
 
 This file records the dependencies of the distributable `aerosolQBMM` tree. It is based
 on the `Make/files` and `Make/options` files, a clean build from this archive, and the

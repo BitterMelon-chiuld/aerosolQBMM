@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 — 2026-12-18
+
+Metadata-only release.
+
+- Updated the repository URL after the GitHub account rename to `ShirunQiu`.
+- Updated the software author metadata to Sirun Qiu, Yijian He and Bo Kong.
+- Synchronized `CITATION.cff`, `.zenodo.json` and README with the Zenodo v1.0.1 DOI.
+- Corrected the tutorial count in `SUBMISSION_CHECKLIST.md` from four to five.
+- No source-code or numerical-result changes.
+
 ## 1.0.0 — 2026-12-14
 
 Initial open-source release prepared for submission as a Computer Programs in Physics

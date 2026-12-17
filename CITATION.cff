@@ -2,12 +2,12 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the associated manuscript and this source archive."
 type: software
 title: "aerosolQBMM: A quadrature-based moment framework for coupled aerosol dynamics and transport in OpenFOAM"
-version: 1.0.0
-date-released: 2026-12-14
+version: 1.0.1
+date-released: 2026-12-18
 license: GPL-3.0-only
-repository-code: "https://github.com/BitterMelon-chiuld/aerosolQBMM"
-doi: "10.5281/zenodo.25299704"
-url: "https://doi.org/10.5281/zenodo.25299704"
+repository-code: "https://github.com/ShirunQiu/aerosolQBMM"
+doi: "10.5281/zenodo.25335990"
+url: "https://doi.org/10.5281/zenodo.25335990"
 authors:
   - family-names: Qiu
     given-names: Sirun
@@ -17,10 +17,6 @@ authors:
     given-names: Yijian
     email: he.yijian@gtiit.edu.cn
     affiliation: "Guangdong Technion - Israel Institute of Technology"
-  - family-names: Wang
-    given-names: Lian-Ping
-    email: wanglp@sustech.edu.cn
-    affiliation: "Southern University of Science and Technology"
   - family-names: Kong
     given-names: Bo
     email: bo.kong@gtiit.edu.cn
